@@ -1,3 +1,4 @@
+import axios from 'axios';
 import './App.css';
 import { useState, useEffect } from 'react';
 
@@ -8,36 +9,56 @@ import TransactionList from './components/TransactionList';
 import AddTransaction from './components/AddTransaction';
 
 function App() {
-  const localData = JSON.parse(localStorage.getItem('transactions'));
 
-  const [transactions, setTransactions] = useState(
-    localData ? localData : []
-  );
+  const [transactions, setTransactions] = useState([]);
 
+  // FETCH DATA FROM BACKEND
   useEffect(() => {
-    localStorage.setItem('transactions', JSON.stringify(transactions));
-  }, [transactions]);
 
-  const addTransaction = (transaction) => {
+    axios
+      .get('http://localhost:5000/transactions')
+      .then((response) => {
+        setTransactions(response.data);
+      });
+
+  }, []);
+
+  // ADD TRANSACTION
+  const addTransaction = async (transaction) => {
+
+    await axios.post(
+      'http://localhost:5000/transactions',
+      transaction
+    );
+
     setTransactions([...transactions, transaction]);
   };
 
-  const deleteTransaction = (id) => {
-    const updatedTransactions = transactions.filter(
-      (transaction) => transaction.id !== id
+  // DELETE TRANSACTION
+  const deleteTransaction = async (id) => {
+
+    await axios.delete(
+      `http://localhost:5000/transactions/${id}`
     );
 
-    setTransactions(updatedTransactions);
+    setTransactions(
+      transactions.filter(
+        (transaction) => transaction.id !== id
+      )
+    );
   };
-return (
+
+  return (
     <div className="container">
       <Header />
       <Balance transactions={transactions} />
       <IncomeExpenses transactions={transactions} />
+
       <TransactionList
         transactions={transactions}
         deleteTransaction={deleteTransaction}
       />
+
       <AddTransaction addTransaction={addTransaction} />
     </div>
   );

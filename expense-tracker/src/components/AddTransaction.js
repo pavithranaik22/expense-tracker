@@ -41,7 +41,7 @@ function AddTransaction({ addTransaction }) {
         <div className="form-control">
           <label>
             Amount <br />
-            (negative - expense, positive - income)
+            (expense:(-number), income: number)
           </label>
 
           <input
